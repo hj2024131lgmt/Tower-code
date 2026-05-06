@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Tower Code</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col items-center p-4">
+
+    <header class="mb-8 text-center">
+        <h1 class="text-3xl font-bold text-yellow-400">🔐 TOWER CODE</h1>
+        <p class="text-gray-400">ID Padrão: <span class="font-mono text-yellow-300">3 11 14 21 9 18</span></p>
+    </header>
+
+    <!-- Área de Ação -->
+    <div class="w-full max-w-2xl bg-gray-800 rounded-xl p-6 shadow-2xl">
+        <!-- Botões de Escolha -->
+        <div class="flex gap-4 mb-6">
+            <button id="btnCodificar" class="flex-1 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 transition font-bold">CODIFICAR</button>
+            <button id="btnDecodificar" class="flex-1 py-3 rounded-lg bg-green-600 hover:bg-green-700 transition font-bold">DECODIFICAR</button>
+        </div>
+
+        <!-- Campo de Entrada -->
+        <textarea id="entrada" placeholder="Digite seu texto ou os códigos aqui..." 
+            class="w-full h-32 p-4 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-yellow-400 resize-none mb-4"></textarea>
+
+        <!-- Botão Executar -->
+        <button id="executar" class="w-full py-3 rounded-lg bg-yellow-500 hover:bg-yellow-600 transition font-bold text-gray-900 text-lg mb-6">
+            GERAR RESULTADO
+        </button>
+
+        <!-- Área de Resultado -->
+        <div class="bg-gray-700 rounded-lg p-4 border border-gray-600 mb-4">
+            <p class="text-gray-400 mb-2">Resultado:</p>
+            <pre id="resultado" class="font-mono text-yellow-300 whitespace-pre-wrap min-h-[80px]"></pre>
+        </div>
+
+        <!-- Código Único + Botão Compartilhar -->
+        <div id="areaCodigoUnico" class="hidden bg-gray-700 rounded-lg p-4 border border-yellow-500 mb-4">
+            <p class="text-gray-300 mb-2 text-sm">🔑 Código Único da Mensagem:</p>
+            <div class="flex items-center gap-3">
+                <span id="codigoUnico" class="font-mono text-yellow-400 font-bold text-lg tracking-wider"></span>
+                <button id="btnCompartilhar" class="ml-auto px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 transition text-sm font-bold">
+                    📤 COMPARTILHAR
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ALFABETO PADRÃO DO TOWER CODE
+        const alfabeto = {
+            'a': 1, 'b': 2, 'c': 3, 'd': 4, 'e': 5, 'f': 6, 'g': 7, 'h': 8, 'i': 9, 'j': 10,
+            'l': 11, 'm': 12, 'n': 13, 'o': 14, 'p': 15, 'q': 16, 'r': 17, 's': 18, 't': 19,
+            'u': 20, 'v': 21, 'x': 22, 'z': 23, ' ': ' ', ',': ',', '!': '!', '.': '.', '?': '?'
+        };
+
+        // Inverte o alfabeto para decodificar
+        const alfabetoInvertido = Object.fromEntries(
+            Object.entries(alfabeto).map(([letra, cod]) => [cod, letra])
+        );
+
+        let modo = 'codificar'; // Modo padrão
+
+        // Função para gerar CÓDIGO ÚNICO de 8 caracteres
+        function gerarCodigoUnico() {
+            const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let codigo = '';
+            for (let i = 0; i < 8; i++) {
+                codigo += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
+            }
+            return codigo;
+        }
+
+        // Troca de modo
+        document.getElementById('btnCodificar').addEventListener('click', () => {
+            modo = 'codificar';
+            document.getElementById('entrada').placeholder = "Digite o texto que quer codificar...";
+            document.getElementById('btnCodificar').classList.add('ring-2', 'ring-white');
+            document.getElementById('btnDecodificar').classList.remove('ring-2', 'ring-white');
+            document.getElementById('areaCodigoUnico').classList.add('hidden');
+        });
+
+        document.getElementById('btnDecodificar').addEventListener('click', () => {
+            modo = 'decodificar';
+            document.getElementById('entrada').placeholder = "Digite os códigos ou o código único aqui...";
+            document.getElementById('btnDecodificar').classList.add('ring-2', 'ring-white');
+            document.getElementById('btnCodificar').classList.remove('ring-2', 'ring-white');
+            document.getElementById('areaCodigoUnico').classList.add('hidden');
+        });
+
+        // Banco temporário para armazenar mensagens por código único
+        const bancoMensagens = {};
+
+        // Função principal
+        document.getElementById('executar').addEventListener('click', () => {
+            const entrada = document.getElementById('entrada').value.trim();
+            let resultado = '';
+            let codigoUnicoGerado = '';
+
+            if (modo === 'codificar') {
+                const texto = entrada.toLowerCase();
+                const codigos = [];
+
+                for (let letra of texto) {
+                    if (alfabeto.hasOwnProperty(letra)) {
+                        codigos.push(alfabeto[letra]);
+                    }
+                }
+
+                // Gera e salva o código único
+                codigoUnicoGerado = gerarCodigoUnico();
+                bancoMensagens[codigoUnicoGerado] = {
+                    textoOriginal: texto,
+                    codigos: codigos.join('.')
+                };
+
+                // Formatação oficial do Tower Code
+                resultado = `📐 PROPORÇÃO 9:16\n📌 ID: 3 11 14 21 9 18\n\nSEQUÊNCIA: ${codigos.join('.')}\nMENSAGEM: ${texto}`;
+
+                // Exibe o código único
+                document.getElementById('codigoUnico').textContent = codigoUnicoGerado;
+                document.getElementById('areaCodigoUnico').classList.remove('hidden');
+
+            } else {
+                // Verifica se é código único ou sequência de números
+                if (entrada.length === 8 && bancoMensagens[entrada]) {
+                    const dados = bancoMensagens[entrada];
+                    resultado = `✅ MENSAGEM DECIFRADA:\n\nTexto: ${dados.textoOriginal}\nSequência: ${dados.codigos}`;
+                    document.getElementById('areaCodigoUnico').classList.add('hidden');
+                } else {
+                    const codigos = entrada.split(/[.\s]+/);
+                    const letras = [];
+
+                    for (let cod of codigos) {
+                        const numero = isNaN(cod) ? cod : Number(cod);
+                        if (alfabetoInvertido.hasOwnProperty(numero)) {
+                            letras.push(alfabetoInvertido[numero]);
+                        }
+                    }
+                    resultado = `✅ MENSAGEM DECIFRADA:\n\n${letras.join('')}`;
+                    document.getElementById('areaCodigoUnico').classList.add('hidden');
+                }
+            }
+
+            document.getElementById('resultado').textContent = resultado;
+        });
+
+        // Função Compartilhar
+        document.getElementById('btnCompartilhar').addEventListener('click', () => {
+            const codigo = document.getElementById('codigoUnico').textContent;
+            const mensagemCompartilhar = `🔐 TOWER CODE\nCódigo Único: ${codigo}\n\nPara decifrar, cole esse código no modo DECODIFICAR do App Tower Code.`;
+
+            // Usa a API de compartilhamento nativo
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Mensagem Secreta - Tower Code',
+                    text: mensagemCompartilhar
+                }).catch(() => {
+                    alert('📋 Código copiado para a área de transferência:\n\n' + mensagemCompartilhar);
+                });
+            } else {
+                // Fallback para copiar
+                navigator.clipboard.writeText(mensagemCompartilhar);
+                alert('📋 Código copiado com sucesso!\n\n' + mensagemCompartilhar);
+            }
+        });
+
+        // Inicializa visual do botão ativo
+        document.getElementById('btnCodificar').classList.add('ring-2', 'ring-white');
+    </script>
+</body>
+</html>
